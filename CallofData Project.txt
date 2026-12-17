@@ -1,0 +1,91 @@
+-- Quels éditeurs réalisent les plus fortes ventes globales ? 
+
+
+SELECT
+    Publisher,
+    ROUND(SUM(Global_Sales), 2) AS Ventes_Globales,
+   FROM `Callofdata.CallofData_DataSets_clean`
+WHERE Publisher IS NOT NULL
+GROUP BY Publisher
+ORDER BY Ventes_Globales DESC
+LIMIT 20;
+
+
+
+
+-- Quels éditeurs dominent certains genres ? 
+
+
+SELECT
+    Publisher,
+    Genre,
+    ROUND(SUM(Global_Sales), 2) AS Ventes_Globales,
+FROM `Callofdata.CallofData_DataSets_clean`
+WHERE Publisher IS NOT NULL
+  AND Genre IS NOT NULL
+GROUP BY Publisher, Genre
+ORDER BY Ventes_Globales DESC
+LIMIT 20;
+
+
+
+--  ou plateformes ?
+
+
+
+SELECT
+    jeux.Publisher,
+    consoles.Type_Plateforme, consoles.Platform,
+    ROUND(SUM(jeux.Global_Sales), 2) AS Ventes_Globales,
+FROM `Callofdata.CallofData_DataSets_clean` AS jeux
+INNER JOIN `Callofdata.platesformes` AS consoles
+    ON jeux.Platform = consoles.Platform
+WHERE jeux.Publisher IS NOT NULL
+GROUP BY
+    jeux.Publisher,
+    consoles.Type_Plateforme, consoles.Platform
+ORDER BY Ventes_Globales DESC
+LIMIT 20;
+
+
+
+
+
+-- Les meilleurs éditeurs obtiennent ils aussi les meilleures notes critiques ? 
+
+
+SELECT
+    Publisher,
+    ROUND(SUM(Global_Sales), 2) AS Ventes_Globales,
+    ROUND(AVG(Critic_Score), 2) AS Note_Critique_Moyenne,
+FROM `Callofdata.CallofData_DataSets_clean` 
+WHERE Publisher IS NOT NULL
+GROUP BY Publisher
+ORDER BY Note_Critique_Moyenne DESC
+LIMIT 20;
+
+
+
+
+-- Quels sont les éditeurs les plus performants en termes de ventes, de critiques et de variété de production, et quels types de jeux contribuent à leur succès ?
+
+
+
+SELECT
+    Publisher,
+    COUNT(DISTINCT Name) AS Nombre_Jeux,
+    COUNT(DISTINCT Genre) AS Diversite_Genres,
+    COUNT(DISTINCT Platform) AS Diversite_Plateformes,
+    ROUND(SUM(Global_Sales), 2) AS Ventes_Globales,
+    ROUND(AVG(Critic_Score), 2) AS Note_Critique_Moyenne,
+    ROUND(AVG(User_Score), 2) AS Note_Joueurs_Moyenne
+
+FROM `Callofdata.CallofData_DataSets`
+
+WHERE Publisher IS NOT NULL
+
+GROUP BY Publisher
+
+ORDER BY Ventes_Globales DESC;
+
+
